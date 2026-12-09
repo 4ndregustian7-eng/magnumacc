@@ -3,19 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Redirecting...</title>
   <script>
-    // Pisahkan setiap link dengan Enter (satu link per baris)
+    // Ganti link di bawah ini (1 link per baris, awali dengan https://)
     const rawLinks = `
-https://contoh-link-1.comm
-https://contoh-link-2.com
-https://contoh-link-3.com
+https://www.google.com
+https://www.youtube.com
+https://www.instagram.com
 `;
 
     const links = rawLinks
       .split(/\r?\n/)
       .map(link => link.trim())
-      .filter(link => link.length > 0);
+      .filter(link => /^https?:\/\//i.test(link));
 
     if (links.length > 0) {
       const randomLink = links[Math.floor(Math.random() * links.length)];
