@@ -3,30 +3,179 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
-  <title>Redirecting...</title>
-  <script>
-    // Ganti link di bawah ini (1 link per baris, awali dengan https://)
-    const rawLinks = `
-https://www.google.com
-https://www.youtube.com
-https://www.instagram.com
-`;
-
-    const links = rawLinks
-      .split(/\r?\n/)
-      .map(link => link.trim())
-      .filter(link => /^https?:\/\//i.test(link));
-
-    if (links.length > 0) {
-      const randomLink = links[Math.floor(Math.random() * links.length)];
-      window.location.replace(randomLink);
+  <title>ACAK LINK BOS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
     }
-  </script>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #181818;
+      color: #f1f1f1;
+      display: flex;
+      justify-content: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 560px;
+      background: #242424;
+      border: 1px solid #3a3a3a;
+      padding: 18px;
+      border-radius: 6px;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: center;
+      margin: 0 0 14px 0;
+      color: #ffffff;
+    }
+    textarea {
+      width: 100%;
+      height: 160px;
+      background: #525860;
+      color: #ffffff;
+      border: 1px solid #222;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    textarea::placeholder {
+      color: #b8bec6;
+    }
+    .meta {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #2b8cff;
+    }
+    .actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      background: #2b8cff;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #3a3f47;
+    }
+    button:hover {
+      opacity: 0.92;
+    }
+    .result-box {
+      margin-top: 14px;
+      padding: 12px;
+      background: #1b1d20;
+      border: 1px solid #333;
+      border-radius: 4px;
+      font-size: 14px;
+      line-height: 1.6;
+      min-height: 180px;
+      max-height: 360px;
+      overflow-y: auto;
+      word-break: break-all;
+    }
+    .result-title {
+      color: #9aa2ad;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    #outputBox {
+      white-space: pre-line;
+      color: #f1f1f1;
+    }
+  </style>
 </head>
 <body>
-  <p>Mengarahkan...</p>
+  <div class="wrap">
+    <h1 class="title">ACAK LINK BOS</h1>
+    <textarea id="linkInput" placeholder="Masukkan link tujuan (1 link per baris, pisahkan dengan Enter)..."></textarea>
+    <div class="meta" id="countText">Jumlah: 0</div>
+
+    <div class="actions">
+      <button type="button" id="btnAcakUrutan">Acak Urutan</button>
+      <button type="button" class="secondary" id="btnSalin">Salin Hasil</button>
+    </div>
+
+    <div class="result-box">
+      <div class="result-title">Hasil Acak:</div>
+      <div id="outputBox">-</div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "magnumacc_links_v1";
+    const linkInput = document.getElementById("linkInput");
+    const countText = document.getElementById("countText");
+    const outputBox = document.getElementById("outputBox");
+
+    function getLinks() {
+      return linkInput.value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+    }
+
+    function updateCount() {
+      const links = getLinks();
+      countText.textContent = "Jumlah: " + links.length;
+      localStorage.setItem(STORAGE_KEY, linkInput.value);
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    linkInput.addEventListener("input", updateCount);
+
+    document.getElementById("btnAcakUrutan").addEventListener("click", () => {
+      const links = getLinks();
+      if (!links.length) {
+        outputBox.textContent = "Masukkan minimal 1 link dulu.";
+        return;
+      }
+      const shuffled = shuffleArray(links);
+      linkInput.value = shuffled.join("\n");
+      updateCount();
+      outputBox.textContent = shuffled.join("\n");
+    });
+
+    document.getElementById("btnSalin").addEventListener("click", async () => {
+      const text = outputBox.textContent.trim();
+      if (!text || text === "-" || text.startsWith("Masukkan")) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        const old = outputBox.textContent;
+        outputBox.textContent = "Tersalin ke clipboard!";
+        setTimeout(() => { outputBox.textContent = old; }, 1000);
+      } catch (_) {}
+    });
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      linkInput.value = saved;
+    }
+    updateCount();
+  </script>
 </body>
 </html>
