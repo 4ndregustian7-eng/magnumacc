@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirecting...</title>
+  <script>
+    // Pisahkan setiap link dengan Enter (satu link per baris)
+    const rawLinks = `
+https://contoh-link-1.com
+https://contoh-link-2.com
+https://contoh-link-3.com
+`;
+
+    const links = rawLinks
+      .split(/\r?\n/)
+      .map(link => link.trim())
+      .filter(link => link.length > 0);
+
+    if (links.length > 0) {
+      const randomLink = links[Math.floor(Math.random() * links.length)];
+      window.location.replace(randomLink);
+    }
+  </script>
+</head>
+<body>
+  <p>Mengarahkan...</p>
+</body>
+</html>
